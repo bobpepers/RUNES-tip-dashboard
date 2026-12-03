@@ -14,6 +14,7 @@ import dashboardUsers from './dashboardUsers';
 import channels from './channels';
 import features from './features';
 import botSettings from './botSettings';
+import emergencyHalt from './emergencyHalt';
 
 import acceptWithdrawal from './acceptWithdrawal';
 import declineWithdrawal from './declineWithdrawal';
@@ -72,6 +73,7 @@ const store = configureStore({
     acceptWithdrawal,
     declineWithdrawal,
     botSettings,
+    emergencyHalt,
     blockNumber,
     triviaCategories,
     triviaQuestions,

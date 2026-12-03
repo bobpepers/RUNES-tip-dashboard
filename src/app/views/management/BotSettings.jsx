@@ -16,17 +16,25 @@ import {
   TableRow,
   Select,
   MenuItem,
+  Paper,
+  Typography,
 } from '@mui/material';
 
 import {
   fetchBotSettings,
   updateBotSettings,
 } from '../../actions/botSettings';
+import {
+  fetchEmergencyHalt,
+  updateEmergencyHalt,
+} from '../../actions/emergencyHalt';
 
 const BotSettingsView = function (props) {
   const {
     auth,
     botSettings,
+    emergencyHalt,
+    selectedProject,
   } = props;
   const dispatch = useDispatch();
   const [inEditMode, setInEditMode] = useState({
@@ -71,10 +79,27 @@ const BotSettingsView = function (props) {
   useEffect(() => {
     if (auth.authenticated) {
       dispatch(fetchBotSettings());
+      dispatch(fetchEmergencyHalt());
     }
   }, [
     auth,
   ]);
+
+  const halt = emergencyHalt && emergencyHalt.data;
+  const project = selectedProject && selectedProject.currentProject;
+  let haltLabel = '...';
+  if (halt) haltLabel = halt.halted ? 'ON' : 'OFF';
+  const onToggleHalt = () => {
+    if (!halt) return;
+    const next = !halt.halted;
+    const question = next
+      ? `HALT ${project}? This freezes all ${halt.ticker} deposit crediting, withdrawals and transfers in the bot right away.`
+      : `RESUME ${project}? Deposits will be credited and queued withdrawals sent again. Only resume once the chain and the node are verified. Restart the bot afterwards so reactdrops and trivia that ended during the halt pay out.`;
+    // eslint-disable-next-line no-alert
+    if (window.confirm(question)) {
+      dispatch(updateEmergencyHalt(next));
+    }
+  };
 
   useEffect(() => { }, [
     botSettings,
@@ -82,6 +107,35 @@ const BotSettingsView = function (props) {
 
   return (
     <div className="height100 content">
+      <Paper
+        style={{
+          padding: 16,
+          marginBottom: 16,
+          border: `2px solid ${halt && halt.halted ? '#d32f2f' : '#2e7d32'}`,
+        }}
+      >
+        <Typography variant="h6">
+          Emergency halt
+          {project ? ` (${project})` : ''}
+          {': '}
+          {haltLabel}
+        </Typography>
+        <Typography variant="body2" style={{ margin: '8px 0' }}>
+          {halt && halt.halted
+            ? `All ${halt.ticker} deposit crediting, withdrawals and transfers are frozen. Deposits are still recorded.`
+            : 'Freezes all deposit crediting, withdrawals (requests and sending) and in-bot transfers at once.'}
+          {halt && halt.changedAt ? ` Last changed ${new Date(halt.changedAt).toLocaleString()}.` : ''}
+        </Typography>
+        <Button
+          variant="contained"
+          color={halt && halt.halted ? 'success' : 'error'}
+          size="large"
+          disabled={!halt}
+          onClick={onToggleHalt}
+        >
+          {halt && halt.halted ? 'Resume' : 'Halt deposits, withdrawals & transfers'}
+        </Button>
+      </Paper>
       <TableContainer>
         <Table
           size="small"
@@ -208,6 +262,8 @@ function mapStateToProps(state) {
   return {
     auth: state.auth,
     botSettings: state.botSettings,
+    emergencyHalt: state.emergencyHalt,
+    selectedProject: state.selectedProject,
   };
 }
 
