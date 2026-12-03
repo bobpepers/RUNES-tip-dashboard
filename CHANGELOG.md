@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.1.0](https://github.com/bobpepers/runes-tip-dashboard/compare/v0.0.55...v0.1.0) (2026-12-03)
+
+
+### Features
+
+* :sparkles: Emergency halt panel on Bot Settings ([6ea1959](https://github.com/bobpepers/runes-tip-dashboard/commit/6ea19599ebfb73c89c80131e48ee4ee222efe426))
+
 ### [0.0.55](https://github.com/bobpepers/runes-tip-dashboard/compare/v0.0.54...v0.0.55) (2025-08-13)
 
 ### [0.0.54](https://github.com/bobpepers/runes-tip-dashboard/compare/v0.0.53...v0.0.54) (2024-11-14)
